@@ -169,6 +169,7 @@ Register RISCVInstrInfo::isLoadFromStackSlot(const MachineInstr &MI,
   case RISCV::FLH:
   case RISCV::CLH:
   case RISCV::CLHU:
+  case RISCV::CFLH:
     MemBytes = TypeSize::getFixed(2);
     break;
   case RISCV::LW:
@@ -238,6 +239,7 @@ Register RISCVInstrInfo::isStoreToStackSlot(const MachineInstr &MI,
   case RISCV::SH_INX:
   case RISCV::FSH:
   case RISCV::CSH:
+  case RISCV::CFSH:
     MemBytes = TypeSize::getFixed(2);
     break;
   case RISCV::SW:
@@ -753,6 +755,8 @@ void RISCVInstrInfo::storeRegToStackSlot(MachineBasicBlock &MBB,
       Opcode = TRI.getRegSizeInBits(RISCV::YGPRRegClass) == 64
                    ? RISCV::CSC_64
                    : RISCV::CSC_128;
+    } else if (RISCV::FPR16RegClass.hasSubClassEq(RC)) {
+      Opcode = RISCV::CFSH;
     } else if (RISCV::FPR32RegClass.hasSubClassEq(RC)) {
       Opcode = RISCV::CFSW;
     } else if (RISCV::FPR64RegClass.hasSubClassEq(RC)) {
@@ -875,6 +879,8 @@ void RISCVInstrInfo::loadRegFromStackSlot(MachineBasicBlock &MBB,
       Opcode = TRI.getRegSizeInBits(RISCV::YGPRRegClass) == 64
                    ? RISCV::CLC_64
                    : RISCV::CLC_128;
+    } else if (RISCV::FPR16RegClass.hasSubClassEq(RC)) {
+      Opcode = RISCV::CFLH;
     } else if (RISCV::FPR32RegClass.hasSubClassEq(RC)) {
       Opcode = RISCV::CFLW;
     } else if (RISCV::FPR64RegClass.hasSubClassEq(RC)) {

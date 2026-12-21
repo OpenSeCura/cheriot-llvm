@@ -89,7 +89,7 @@ defvar ZfhminDExts = [ZfhminDExt, ZhinxminZdinxExt, ZhinxminZdinx32Ext];
 // Instructions
 //===----------------------------------------------------------------------===//
 
-let Predicates = [HasHalfFPLoadStoreMove] in {
+let Predicates = [HasHalfFPLoadStoreMove, NotCapMode] in {
 let canFoldAsLoad = 1, isReMaterializable = 1 in
 def FLH : FPLoad_r<0b001, "flh", FPR16, WriteFLD16>;
 
@@ -97,7 +97,7 @@ def FLH : FPLoad_r<0b001, "flh", FPR16, WriteFLD16>;
 // reflecting the order these fields are specified in the instruction
 // encoding.
 def FSH : FPStore_r<0b001, "fsh", FPR16, WriteFST16>;
-} // Predicates = [HasHalfFPLoadStoreMove]
+} // Predicates = [HasHalfFPLoadStoreMove, NotCapMode]
 
 let Predicates = [HasStdExtZhinxmin], isCodeGenOnly = 1 in {
 def LH_INX : Load_ri<0b001, "lh", GPRF16>, Sched<[WriteLDH, ReadMemBase]>;
@@ -228,10 +228,10 @@ foreach Ext = ZfhminDExts in {
 // Assembler Pseudo Instructions (User-Level ISA, Version 2.2, Chapter 20)
 //===----------------------------------------------------------------------===//
 
-let Predicates = [HasHalfFPLoadStoreMove] in {
+let Predicates = [HasHalfFPLoadStoreMove, NotCapMode] in {
 def : InstAlias<"flh $rd, (${rs1})",  (FLH FPR16:$rd,  GPR:$rs1, 0), 0>;
 def : InstAlias<"fsh $rs2, (${rs1})", (FSH FPR16:$rs2, GPR:$rs1, 0), 0>;
-} // Predicates = [HasStdExtZfhmin]
+} // Predicates = [HasHalfFPLoadStoreMove, NotCapMode]
 
 let Predicates = [HasStdExtZfh] in {
 def : InstAlias<"fmv.h $rd, $rs",  (FSGNJ_H  FPR16:$rd, FPR16:$rs, FPR16:$rs)>;
@@ -251,10 +251,10 @@ def PseudoQuietFLT_H : PseudoQuietFCMP<FPR16>;
 }
 } // Predicates = [HasStdExtZfh]
 
-let Predicates = [HasHalfFPLoadStoreMove] in {
+let Predicates = [HasHalfFPLoadStoreMove, NotCapMode] in {
 def PseudoFLH  : PseudoFloatLoad<"flh", FPR16>;
 def PseudoFSH  : PseudoStore<"fsh", FPR16>;
-} // Predicates = [HasStdExtZfhmin]
+} // Predicates = [HasHalfFPLoadStoreMove, NotCapMode]
 
 let Predicates = [HasStdExtZhinx] in {
 def : InstAlias<"fmv.h $rd, $rs",  (FSGNJ_H_INX  FPR16INX:$rd, FPR16INX:$rs, FPR16INX:$rs)>;
@@ -448,13 +448,15 @@ def PseudoFROUND_H_INX : PseudoFROUND<FPR16INX, f16>;
 
 let Predicates = [HasStdExtZfhmin] in {
 defm Select_FPR16 : SelectCC_GPR_rrirr<FPR16, f16>;
+} // Predicates = [HasStdExtZfhmin]
 
+let Predicates = [HasStdExtZfhmin, NotCapMode] in {
 /// Loads
 def : LdPat<load, FLH, f16>;
 
 /// Stores
 def : StPat<store, FSH, FPR16, f16>;
-} // Predicates = [HasStdExtZfhmin]
+} // Predicates = [HasStdExtZfhmin, NotCapMode]
 
 let Predicates = [HasStdExtZhinxmin] in {
 defm Select_FPR16INX : SelectCC_GPR_rrirr<FPR16INX, f16>;
