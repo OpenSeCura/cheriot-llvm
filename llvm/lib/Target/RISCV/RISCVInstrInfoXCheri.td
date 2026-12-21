@@ -1090,6 +1090,30 @@ def : InstAlias<"fsd $rs2, ${imm12}(${rs1})",
                 (CFSD FPR64:$rs2, YGPR:$rs1, simm12_lo:$imm12), 0>;
 } // Predicates = [HasCheri, HasStdExtD, IsCapMode]
 
+/// 'Zfhmin' / 'Zfbfmin' (Half-Precision / BFloat16 Floating-Point) extensions
+
+let Predicates = [HasCheri, HasHalfFPLoadStoreMove, IsCapMode] in {
+let DecoderNamespace = "CapModeOnly_",
+    hasSideEffects = 0, mayLoad = 1, mayStore = 0 in
+def CFLH : RVInstI<0b001, OPC_LOAD_FP, (outs FPR16:$rd),
+                   (ins YGPR:$rs1, simm12_lo:$imm12),
+                   "cflh", "$rd, ${imm12}(${rs1})">;
+
+let DecoderNamespace = "CapModeOnly_",
+    hasSideEffects = 0, mayLoad = 0, mayStore = 1 in
+def CFSH : RVInstS<0b001, OPC_STORE_FP, (outs),
+                   (ins FPR16:$rs2, YGPR:$rs1, simm12_lo:$imm12),
+                   "cfsh", "$rs2, ${imm12}(${rs1})">;
+
+defm : CPrefixedInstAlias<"flh $rd, (${rs1})", (CFLH FPR16:$rd, YGPR:$rs1, 0)>;
+defm : CPrefixedInstAlias<"fsh $rs2, (${rs1})",
+                          (CFSH FPR16:$rs2, YGPR:$rs1, 0)>;
+def : InstAlias<"flh $rd, ${imm12}(${rs1})",
+                (CFLH FPR16:$rd, YGPR:$rs1, simm12_lo:$imm12), 0>;
+def : InstAlias<"fsh $rs2, ${imm12}(${rs1})",
+                (CFSH FPR16:$rs2, YGPR:$rs1, simm12_lo:$imm12), 0>;
+} // Predicates = [HasCheri, HasHalfFPLoadStoreMove, IsCapMode]
+
 /// 'V' (Vector) extension
 
 let Predicates = [HasCheri, HasVInstructions, IsCapMode] in {
@@ -1871,6 +1895,14 @@ defm : CheriExplicitLdPat<load, LC_DDC_128, GPR, XLenVT, YLenVT>;
 let Predicates = [HasCheri, IsCapMode, HasStdExtF] in
 def : Pat<(load (XLenVT GPR:$rs1)), (FMV_W_X (LW_DDC (XLenVT GPR:$rs1)))>;
 
+let Predicates = [HasCheri, IsCapMode, HasStdExtZfhmin] in
+def : Pat<(f16 (load (XLenVT GPR:$rs1))),
+          (FMV_H_X (LH_DDC (XLenVT GPR:$rs1)))>;
+
+let Predicates = [HasCheri, IsCapMode, HasStdExtZfbfmin] in
+def : Pat<(bf16 (load (XLenVT GPR:$rs1))),
+          (FMV_H_X (LH_DDC (XLenVT GPR:$rs1)))>;
+
 let Predicates = [HasCheri, IsCapMode, HasStdExtD, IsRV32] in
 def : Pat<(load (XLenVT GPR:$rs1)),
           (BuildPairF64Pseudo (LW_DDC (XLenVT GPR:$rs1)),
@@ -1900,6 +1932,14 @@ defm : CheriExplicitStPat<store, SC_DDC_128, YGPR, GPR, YLenVT, XLenVT>;
 let Predicates = [HasCheri, IsCapMode, HasStdExtF] in
 def : Pat<(store FPR32:$rs2, (XLenVT GPR:$rs1)),
           (SW_DDC (FMV_X_W FPR32:$rs2), (XLenVT GPR:$rs1))>;
+
+let Predicates = [HasCheri, IsCapMode, HasStdExtZfhmin] in
+def : Pat<(store (f16 FPR16:$rs2), (XLenVT GPR:$rs1)),
+          (SH_DDC (FMV_X_H FPR16:$rs2), (XLenVT GPR:$rs1))>;
+
+let Predicates = [HasCheri, IsCapMode, HasStdExtZfbfmin] in
+def : Pat<(store (bf16 FPR16:$rs2), (XLenVT GPR:$rs1)),
+          (SH_DDC (FMV_X_H FPR16:$rs2), (XLenVT GPR:$rs1))>;
 
 let Predicates = [HasCheri, IsCapMode, HasStdExtD, IsRV32] in
 def : Pat<(store FPR64:$rs2, (XLenVT GPR:$rs1)),
@@ -1936,6 +1976,12 @@ defm : CheriExplicitLdPat<load, LC_CAP_128, YGPR, YLenVT, YLenVT>;
 let Predicates = [HasCheri, NotCapMode, HasStdExtF] in
 def : Pat<(load YGPR:$rs1), (FMV_W_X (LW_CAP YGPR:$rs1))>;
 
+let Predicates = [HasCheri, NotCapMode, HasStdExtZfhmin] in
+def : Pat<(f16 (load YGPR:$rs1)), (FMV_H_X (LH_CAP YGPR:$rs1))>;
+
+let Predicates = [HasCheri, NotCapMode, HasStdExtZfbfmin] in
+def : Pat<(bf16 (load YGPR:$rs1)), (FMV_H_X (LH_CAP YGPR:$rs1))>;
+
 let Predicates = [HasCheri, NotCapMode, HasStdExtD, IsRV32] in
 def : Pat<(load YGPR:$rs1),
           (BuildPairF64Pseudo (LW_CAP YGPR:$rs1),
@@ -1965,6 +2011,14 @@ defm : CheriExplicitStPat<store, SC_CAP_128, YGPR, YGPR, YLenVT, YLenVT>;
 let Predicates = [HasCheri, NotCapMode, HasStdExtF] in
 def : Pat<(store FPR32:$rs2, YGPR:$rs1),
           (SW_CAP (FMV_X_W FPR32:$rs2), YGPR:$rs1)>;
+
+let Predicates = [HasCheri, NotCapMode, HasStdExtZfhmin] in
+def : Pat<(store (f16 FPR16:$rs2), YGPR:$rs1),
+          (SH_CAP (FMV_X_H FPR16:$rs2), YGPR:$rs1)>;
+
+let Predicates = [HasCheri, NotCapMode, HasStdExtZfbfmin] in
+def : Pat<(store (bf16 FPR16:$rs2), YGPR:$rs1),
+          (SH_CAP (FMV_X_H FPR16:$rs2), YGPR:$rs1)>;
 
 let Predicates = [HasCheri, NotCapMode, HasStdExtD, IsRV32] in
 def : Pat<(store FPR64:$rs2, YGPR:$rs1),
@@ -2533,6 +2587,18 @@ defm : CheriLdPat<load, CFLD, f64>;
 defm : CheriStPat<store, CFSD, FPR64, f64>;
 
 } // Predicates = [HasCheri, HasStdExtD, IsCapMode]
+
+/// 'Zfhmin' / 'Zfbfmin' (Half-Precision / BFloat16 Floating-Point) extensions
+
+let Predicates = [HasCheri, HasStdExtZfhmin, IsCapMode] in {
+defm : CheriLdPat<load, CFLH, f16>;
+defm : CheriStPat<store, CFSH, FPR16, f16>;
+} // Predicates = [HasCheri, HasStdExtZfhmin, IsCapMode]
+
+let Predicates = [HasCheri, HasStdExtZfbfmin, IsCapMode] in {
+defm : CheriLdPat<load, CFLH, bf16>;
+defm : CheriStPat<store, CFSH, FPR16, bf16>;
+} // Predicates = [HasCheri, HasStdExtZfbfmin, IsCapMode]
 
 /// 'XCheri' extension
 

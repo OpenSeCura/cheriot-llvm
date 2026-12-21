@@ -873,10 +873,10 @@ let Predicates = [HasVendorXAndesBFHCvt] in {
 } // Predicates = [HasVendorXAndesBFHCvt]
 
 // Use flh/fsh to load/store bf16 if zfh is enabled.
-let Predicates = [HasStdExtZfh, HasVendorXAndesBFHCvt] in {
+let Predicates = [HasStdExtZfh, HasVendorXAndesBFHCvt, NotCapMode] in {
   def : LdPat<load, FLH, bf16>;
   def : StPat<store, FSH, FPR16, bf16>;
-} // Predicates = [HasStdExtZfh, HasVendorXAndesBFHCvt]
+} // Predicates = [HasStdExtZfh, HasVendorXAndesBFHCvt, NotCapMode]
 
 let Predicates = [HasVendorXAndesVBFHCvt] in {
   defm PseudoNDS_VFWCVT_S_BF16 : VPseudoVWCVT_S_BF16;

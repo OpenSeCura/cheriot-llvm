@@ -41,12 +41,17 @@ def : Pat<(riscv_selectcc (XLenVT GPR:$lhs), 0, cond:$cc,
           (Select_FPR16_Using_CC_GPR GPR:$lhs, (XLenVT X0),
            (CCtoRISCVCC $cc), FPR16:$truev, FPR16:$falsev)>;
 
+} // Predicates = [HasStdExtZfbfmin]
+
+let Predicates = [HasStdExtZfbfmin, NotCapMode] in {
 /// Loads
 def : LdPat<load, FLH, bf16>;
 
 /// Stores
 def : StPat<store, FSH, FPR16, bf16>;
+} // Predicates = [HasStdExtZfbfmin, NotCapMode]
 
+let Predicates = [HasStdExtZfbfmin] in {
 /// Float conversion operations
 // f32 -> bf16, bf16 -> f32
 def : Pat<(bf16 (fpround FPR32:$rs1)),
