@@ -580,6 +580,8 @@ static constexpr DecoderListEntry DecoderList32[]{
     {DecoderTableXAIF32, XAIFGroup, "AI Foundry extensions"},
     {DecoderTableCapModeOnly_32, {RISCV::FeatureVendorXCheriPureCap}, "CapModeOnly_32"},
     // Standard Extensions
+    {DecoderTableZvt32, {RISCV::FeatureStdExtZvtbase},
+     "Zvt (Vector Matrix Extension)"},
     {DecoderTable32, {}, "standard 32-bit instructions"},
     {DecoderTableRV32Only32, {}, "RV32-only standard 32-bit instructions"},
     {DecoderTableZfinx32, {}, "Zfinx (Float in Integer)"},

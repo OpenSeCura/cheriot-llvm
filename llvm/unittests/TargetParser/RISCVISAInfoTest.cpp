@@ -696,6 +696,21 @@ TEST(ParseArchString, AddsImpliedExtensions) {
   EXPECT_EQ(ExtsRV32IZKN.count("zknd"), 1U);
   EXPECT_EQ(ExtsRV32IZKN.count("zknh"), 1U);
   EXPECT_EQ(ExtsRV32IZKN.count("zkn"), 1U);
+
+  // Zvt extensions are non-experimental (v0.4) and imply zvtbase -> zve32f.
+  auto MaybeRV32IZvt = RISCVISAInfo::parseArchString("rv32i_zvti8i32mm", false);
+  ASSERT_THAT_EXPECTED(MaybeRV32IZvt, Succeeded());
+  const auto &ExtsRV32IZvt = (*MaybeRV32IZvt)->getExtensions();
+  EXPECT_EQ(ExtsRV32IZvt.count("zvtbase"), 1U);
+  EXPECT_EQ(ExtsRV32IZvt.count("zvti8i32mm"), 1U);
+  EXPECT_EQ(ExtsRV32IZvt.count("zve32f"), 1U);
+  EXPECT_EQ(ExtsRV32IZvt.count("zve32x"), 1U);
+  EXPECT_EQ(ExtsRV32IZvt.count("f"), 1U);
+  EXPECT_EQ(ExtsRV32IZvt.count("zvl32b"), 1U);
+  EXPECT_TRUE(ExtsRV32IZvt.at("zvtbase") ==
+              (RISCVISAUtils::ExtensionVersion{0, 4}));
+  EXPECT_TRUE(ExtsRV32IZvt.at("zvti8i32mm") ==
+              (RISCVISAUtils::ExtensionVersion{0, 4}));
 }
 
 TEST(ParseArchString, RejectsConflictingExtensions) {
@@ -823,6 +838,20 @@ TEST(ParseArchString, RejectsConflictingExtensions) {
   for (StringRef Input : {"rv32i_zcmt_xqccmt0p1", "rv64i_zcmt_xqccmt0p1"}) {
     EXPECT_EQ(toString(RISCVISAInfo::parseArchString(Input, true).takeError()),
               "'zcmt' and 'xqccmt' extensions are incompatible");
+  }
+
+  for (StringRef Input :
+       {"rv32i_zvtbase_xsfmmbase", "rv64i_zvtbase_xsfmmbase",
+        "rv32i_zvti8i32mm_xsfmm32a8i"}) {
+    EXPECT_EQ(toString(RISCVISAInfo::parseArchString(Input, false).takeError()),
+              "'zvtbase' and 'xsfmmbase' extensions are incompatible");
+  }
+
+  for (StringRef Input :
+       {"rv32i_zvtbase_zvvmtls0p1", "rv64i_zvtbase_zvvmtls0p1",
+        "rv32i_zvt8e_zvvmtls0p1"}) {
+    EXPECT_EQ(toString(RISCVISAInfo::parseArchString(Input, true).takeError()),
+              "'zvtbase' and 'zvvmtls' extensions are incompatible");
   }
 }
 
@@ -1483,6 +1512,15 @@ R"(All available -march extensions for RISC-V
     zvl64b               1.0
     zvl65536b            1.0
     zvl8192b             1.0
+    zvt16e               0.4
+    zvt64e               0.4
+    zvt8e                0.4
+    zvtbase              0.4
+    zvtf16f32mm          0.4
+    zvtf32f32mm          0.4
+    zvtf8f32mm           0.4
+    zvti16i32mm          0.4
+    zvti8i32mm           0.4
     zhinx                1.0
     zhinxmin             1.0
     sdext                1.0
