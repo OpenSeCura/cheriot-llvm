@@ -2451,6 +2451,7 @@ include "RISCVInstrInfoZvfofp8min.td"
 include "RISCVInstrInfoZvzip.td"
 include "RISCVInstrInfoZvvm.td"
 include "RISCVInstrInfoZvbdota.td"
+include "RISCVInstrInfoZvt.td"
 
 // Packed SIMD
 include "RISCVInstrInfoP.td"

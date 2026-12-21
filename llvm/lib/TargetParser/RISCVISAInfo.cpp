@@ -768,6 +768,9 @@ Error RISCVISAInfo::checkDependency() {
   bool HasXqccmp = Exts.count("xqccmp") != 0;
   bool HasZcmt = Exts.count("zcmt") != 0;
   bool HasXqccmt = Exts.count("xqccmt") != 0;
+  bool HasZvtbase = Exts.count("zvtbase") != 0;
+  bool HasXSfmmbase = Exts.count("xsfmmbase") != 0;
+  bool HasZvvmtls = Exts.count("zvvmtls") != 0;
 
   static constexpr StringLiteral ZcdOverlaps[] = {
       {"zcmt"}, {"zcmp"}, {"xqccmp"}, {"xqccmt"}, {"xqciac"}, {"xqcicm"},
@@ -838,6 +841,12 @@ Error RISCVISAInfo::checkDependency() {
 
   if (HasZcmt && HasXqccmt)
     return getIncompatibleError("zcmt", "xqccmt");
+
+  if (HasZvtbase && HasXSfmmbase)
+    return getIncompatibleError("zvtbase", "xsfmmbase");
+
+  if (HasZvtbase && HasZvvmtls)
+    return getIncompatibleError("zvtbase", "zvvmtls");
 
   return Error::success();
 }

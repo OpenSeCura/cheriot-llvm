@@ -96,6 +96,12 @@ def : SysReg<"vtype", 0xC21>;
 def SysRegVLENB: SysReg<"vlenb", 0xC22>;
 
 //===----------------------------------------------------------------------===//
+// Unprivileged Vector Matrix Extension (Zvt) CSRs
+//===----------------------------------------------------------------------===//
+let FeaturesRequired = [{ {RISCV::FeatureStdExtZvtbase} }] in
+def : SysReg<"mtype", 0xC23>;
+
+//===----------------------------------------------------------------------===//
 // Unprivileged Zicfiss extension CSR
 //===----------------------------------------------------------------------===//
 

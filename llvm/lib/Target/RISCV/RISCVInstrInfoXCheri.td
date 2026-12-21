@@ -1200,6 +1200,30 @@ foreach vti = AllVectors in {
 }
 } // Predicates = [HasCheri, HasVInstructions, IsCapMode]
 
+/// 'Zvt' (Vector Matrix Extension)
+
+let DecoderNamespace = "CapModeOnly_" in {
+let Predicates = [HasCheri, HasStdExtZvtbase, IsCapMode] in {
+  def CVTLE32 : ZvtTileLoad<0b010, "vtle32", YGPRMemZeroOffset>;
+  def CVTSE32 : ZvtTileStore<0b010, "vtse32", YGPRMemZeroOffset>;
+} // Predicates = [HasCheri, HasStdExtZvtbase, IsCapMode]
+
+let Predicates = [HasCheri, HasStdExtZvt8e, IsCapMode] in {
+  def CVTLE8 : ZvtTileLoad<0b000, "vtle8", YGPRMemZeroOffset>;
+  def CVTSE8 : ZvtTileStore<0b000, "vtse8", YGPRMemZeroOffset>;
+} // Predicates = [HasCheri, HasStdExtZvt8e, IsCapMode]
+
+let Predicates = [HasCheri, HasStdExtZvt16e, IsCapMode] in {
+  def CVTLE16 : ZvtTileLoad<0b001, "vtle16", YGPRMemZeroOffset>;
+  def CVTSE16 : ZvtTileStore<0b001, "vtse16", YGPRMemZeroOffset>;
+} // Predicates = [HasCheri, HasStdExtZvt16e, IsCapMode]
+
+let Predicates = [HasCheri, HasStdExtZvt64e, IsCapMode] in {
+  def CVTLE64 : ZvtTileLoad<0b011, "vtle64", YGPRMemZeroOffset>;
+  def CVTSE64 : ZvtTileStore<0b011, "vtse64", YGPRMemZeroOffset>;
+} // Predicates = [HasCheri, HasStdExtZvt64e, IsCapMode]
+} // DecoderNamespace = "CapModeOnly_"
+
 /// 'C' (Compressed Instructions) extension
 
 let DecoderNamespace = "CapModeOnly_" in {
